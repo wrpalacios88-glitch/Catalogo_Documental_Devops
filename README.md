@@ -23,12 +23,11 @@ Git, cuenta GitHub, Docker Desktop con Docker Compose, editor de código y naveg
 ```bash
 git init
 git add .
-git commit -m "Estructura inicial del catalogo documental"
+git commit -m "Primer commit: proyecto DevOps Semana 6"
 git branch -M main
-git remote add origin URL_DE_TU_REPOSITORIO
+git remote add origin https://github.com/wrpalacios88-glitch/Catalogo_Documental_Devops.git
 git push -u origin main
 ```
-Reemplazar `URL_DE_TU_REPOSITORIO` por la URL real del repositorio creado en GitHub.
 
 ## 6. Validación y ejecución
 ```bash
