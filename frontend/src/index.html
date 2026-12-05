@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Catálogo documental</title>
+  <style>
+    body{font-family:Arial,sans-serif;margin:0;background:#f3f6f8;color:#243342}
+    header{background:#075b45;color:white;padding:26px max(5%,calc((100% - 1050px)/2))}
+    main{max-width:1050px;margin:28px auto;padding:0 18px}
+    .panel{background:white;border-radius:12px;padding:22px;box-shadow:0 2px 12px #142b3814}
+    .status{display:inline-block;padding:7px 12px;border-radius:20px;background:#fff3cd;color:#795600}
+    .ok{background:#d8f3e5;color:#14643d}
+    input{padding:10px;border:1px solid #bdc9d1;border-radius:7px;width:min(100%,320px)}
+    table{width:100%;border-collapse:collapse;margin-top:18px}
+    th,td{text-align:left;padding:12px;border-bottom:1px solid #e3e9ed}
+    th{background:#edf4f1} .muted{color:#657784}
+    @media(max-width:650px){table{font-size:13px}th,td{padding:8px}}
+  </style>
+</head>
+<body>
+<header>
+  <h1>Catálogo documental institucional</h1>
+  <p>Consulta local de documentos, categorías y disponibilidad del servicio.</p>
+</header>
+<main>
+  <section class="panel">
+    <h2>Estado de la plataforma</h2>
+    <p id="estado" class="status">Comprobando conexión con la API...</p>
+    <h2>Documentos disponibles</h2>
+    <label for="filtro">Filtrar por categoría:</label><br><br>
+    <input id="filtro" placeholder="Ej.: Normativas, Formularios">
+    <p id="resumen" class="muted">Cargando catálogo...</p>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>ID</th><th>Nombre</th><th>Categoría</th><th>Formato</th></tr></thead>
+        <tbody id="lista"></tbody>
+      </table>
+    </div>
+    <p id="error" role="alert" style="color:#a12626"></p>
+  </section>
+</main>
+<script>
+  let catalogo = [];
+  const estado = document.getElementById('estado');
+  const lista = document.getElementById('lista');
+  const resumen = document.getElementById('resumen');
+  const error = document.getElementById('error');
+
+  async function comprobarSalud(){
+    try{
+      const r = await fetch('/health');
+      if(!r.ok) throw new Error('API no disponible');
+      estado.textContent = 'Servicio API operativo';
+      estado.className = 'status ok';
+    }catch(e){
+      estado.textContent = 'Servicio API no disponible';
+      estado.className = 'status';
+      error.textContent = 'No fue posible comprobar el estado del servicio.';
+    }
+  }
+  function mostrarDocumentos(items){
+    lista.innerHTML = '';
+    items.forEach(d => {
+      const tr = document.createElement('tr');
+      [d.id,d.nombre,d.categoria,d.formato].forEach(v => {
+        const td = document.createElement('td');
+        td.textContent = v;
+        tr.appendChild(td);
+      });
+      lista.appendChild(tr);
+    });
+    resumen.textContent = `${items.length} documento(s) encontrado(s).`;
+  }
+  async function cargar(){
+    try{
+      const r = await fetch('/api/documentos');
+      if(!r.ok) throw new Error('Respuesta HTTP ' + r.status);
+      const data = await r.json();
+      catalogo = data.documentos;
+      mostrarDocumentos(catalogo);
+    }catch(e){
+      error.textContent = 'Error al cargar los documentos. Verifique la API y los logs.';
+      resumen.textContent = 'No hay datos disponibles.';
+    }
+  }
+  document.getElementById('filtro').addEventListener('input', e => {
+    const q = e.target.value.trim().toLowerCase();
+    mostrarDocumentos(catalogo.filter(d => d.categoria.toLowerCase().includes(q)));
+  });
+  comprobarSalud();
+  cargar();
+</script>
+</body>
+</html>
